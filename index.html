@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Filters</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff0777'/%3E%3Cpath d='M9 10h14M12 16h8M14 22h4' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-overlay: rgba(27, 27, 27, 0.85);
+      --bg-default: #ffffff;
+      --bg-secondary: #f7f7f7;
+      --bg-tertiary: #f2f2f2;
+      --text-primary: #1b1b1b;
+      --text-secondary: #5f5f5f;
+      --text-tertiary: #989898;
+      --text-disabled: #c6c6c6;
+      --brand-default: #ff0777;
+      --brand-gradient: linear-gradient(108deg, #ff0777 8.94%, #ff11a0 76.9%);
+      --font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --sheet-width: 375px;
+      --sidebar-width: 80px;
+      --header-height: 54px;
+      --footer-height: 107px;
+      --safe-area-height: 34px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      background: #dedede;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .filter-demo {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 28px, rgba(255, 7, 119, 0.28), transparent 68px),
+        linear-gradient(180deg, #f7f7f7 0%, #ffffff 42%, #f7f7f7 100%);
+    }
+
+    .phone-stage {
+      position: relative;
+      width: min(100vw, var(--sheet-width));
+      min-height: min(100vh, 812px);
+      overflow: hidden;
+      background: var(--bg-default);
+    }
+
+    .mock-page {
+      position: absolute;
+      inset: 0;
+      padding: 13px 12px 0;
+      background: #f7f7f7;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 28px;
+      color: #111111;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 18px;
+    }
+
+    .brand-pill {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 86px;
+      height: 24px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: #9e2e65;
+      font-size: 13px;
+      font-weight: 500;
+      transform: translateX(-50%);
+    }
+
+    .mock-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      margin-top: 8px;
+      color: #5f5f5f;
+      font-size: 12px;
+    }
+
+    .back-mark {
+      width: 12px;
+      height: 12px;
+      border-bottom: 1.4px solid #1b1b1b;
+      border-left: 1.4px solid #1b1b1b;
+      transform: rotate(45deg);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: #eeeeee;
+    }
+
+    .category-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .category-card {
+      flex: 0 0 56px;
+      height: 68px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #eeeeee, #e5e5e5);
+      color: #5f5f5f;
+      font-size: 11px;
+      text-align: center;
+      line-height: 104px;
+    }
+
+    .sheet-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-overlay);
+    }
+
+    .filter-sheet {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      max-height: min(100vh, 812px);
+      background: var(--bg-default);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--header-height);
+      padding: 10px 52px;
+      background: var(--bg-default);
+    }
+
+    .sheet-title {
+      margin: 0;
+      overflow: hidden;
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 22px;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: transparent;
+      transform: translateY(-50%);
+    }
+
+    .icon {
+      display: block;
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    .sheet-body {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: calc(min(100vh, 812px) - var(--header-height) - var(--footer-height));
+      background: var(--bg-default);
+    }
+
+    .sidebar {
+      flex: 0 0 var(--sidebar-width);
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      overflow: hidden;
+    }
+
+    .sidebar-list {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sidebar-button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 43px;
+      padding: 8px;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      text-align: left;
+    }
+
+    .sidebar-button.is-active {
+      background: var(--bg-default);
+      color: var(--brand-default);
+      font-weight: 500;
+    }
+
+    .sidebar-button.is-active::before {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 2px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--brand-default);
+      content: "";
+      transform: translateY(-50%);
+    }
+
+    .sidebar-button.has-selection::after {
+      position: absolute;
+      top: 10px;
+      right: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-default);
+      content: "";
+    }
+
+    .sidebar-text {
+      display: -webkit-box;
+      max-width: 64px;
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 14px;
+      overflow-wrap: anywhere;
+      text-overflow: ellipsis;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .filter-content {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      padding: 9px 12px 16px;
+      background: var(--bg-default);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-content::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0 0 16px;
+      scroll-margin-top: 0;
+    }
+
+    .filter-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 18px;
+    }
+
+    .group-title {
+      margin: 0;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 18px;
+    }
+
+    .group-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 18px;
+      padding: 0;
+      color: var(--text-secondary);
+      background: transparent;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .group-more .icon {
+      width: 10px;
+      height: 10px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .option-grid.price-inputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 12px;
+      position: relative;
+    }
+
+    .option-grid.price-inputs::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 1px;
+      background: var(--text-primary);
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+
+    .option-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      height: 36px;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      text-align: center;
+    }
+
+    .option-button[aria-disabled="true"] {
+      color: var(--text-disabled);
+      cursor: default;
+    }
+
+    .option-button.is-selected {
+      color: var(--brand-default);
+      background: #fff0f7;
+      box-shadow: inset 0 0 0 1px var(--brand-default);
+      font-weight: 500;
+    }
+
+    .option-label {
+      display: -webkit-box;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .more-brand {
+      display: inline-flex;
+      gap: 2px;
+      color: var(--text-secondary);
+    }
+
+    .more-brand .icon {
+      width: 10px;
+      height: 10px;
+    }
+
+    .action-bar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 var(--footer-height);
+      background: var(--bg-default);
+      border-top: 0.5px solid var(--bg-tertiary);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      padding: 12px;
+    }
+
+    .action-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 0;
+      min-width: 72px;
+      height: 48px;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      line-height: 20px;
+    }
+
+    .reset-button {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .confirm-button {
+      background: var(--brand-gradient);
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .home-indicator {
+      position: relative;
+      height: var(--safe-area-height);
+      background: var(--bg-default);
+    }
+
+    .home-indicator::after {
+      position: absolute;
+      right: 120px;
+      bottom: 8px;
+      left: 120px;
+      height: 5px;
+      border-radius: 100px;
+      background: var(--text-primary);
+      content: "";
+    }
+
+    @media (min-width: 376px) {
+      .phone-stage {
+        margin: 0 auto;
+        box-shadow: 0 18px 48px rgba(27, 27, 27, 0.18);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .filter-demo {
+        align-items: center;
+        padding: 32px;
+      }
+
+      .phone-stage {
+        min-height: 812px;
+        border-radius: 28px;
+      }
+    }
+
+    @media (max-width: 374px) {
+      :root {
+        --sidebar-width: 76px;
+      }
+
+      .button-group {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="filter-demo" aria-label="All Filters 筛选弹层演示">
+    <div class="phone-stage">
+      <section class="mock-page" aria-hidden="true">
+        <div class="status-bar">
+          <span>2:08</span>
+          <span>▮▮▮ 100</span>
+        </div>
+        <span class="brand-pill">唯品会</span>
+        <div class="mock-search">
+          <span class="back-mark"></span>
+          <span class="search-box">polo衫女</span>
+          <span>•••</span>
+        </div>
+        <div class="category-row">
+          <span class="category-card">运动休闲</span>
+          <span class="category-card">通勤风</span>
+          <span class="category-card">老钱风</span>
+          <span class="category-card">学院风</span>
+          <span class="category-card">美式复古</span>
+          <span class="category-card">甜美风</span>
+        </div>
+      </section>
+
+      <div class="sheet-overlay" aria-hidden="true"></div>
+
+      <section class="filter-sheet" aria-labelledby="sheet-title">
+        <header class="sheet-header">
+          <h1 class="sheet-title" id="sheet-title">全部筛选</h1>
+          <button class="close-button" type="button" aria-label="关闭筛选弹层">
+            <svg class="icon" role="img" aria-hidden="true">
+              <image href="assets/icons/close.svg" width="20" height="20"></image>
+            </svg>
+          </button>
+        </header>
+
+        <main class="sheet-body">
+          <nav class="sidebar" aria-label="筛选分类">
+            <ul class="sidebar-list" id="sidebarList"></ul>
+          </nav>
+
+          <section class="filter-content" id="filterContent" aria-label="筛选项内容"></section>
+        </main>
+
+        <footer class="action-bar">
+          <div class="button-group">
+            <button class="action-button reset-button" type="button" id="resetButton">重置</button>
+            <button class="action-button confirm-button" type="button">确定</button>
+          </div>
+          <div class="home-indicator" aria-hidden="true"></div>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const filterGroups = [
+      {
+        id: "service",
+        title: "服务/物流",
+        options: ["唯品自营", "次日达"]
+      },
+      {
+        id: "price",
+        title: "价格区间",
+        priceInputs: ["最低价", "最高价"],
+        options: ["¥800以下", "¥800-¥1500", "¥1500以上"]
+      },
+      {
+        id: "brand",
+        title: "品牌",
+        options: ["OPPO", "小米", "荣耀", "华为", "摩托罗拉索尼爱立信", "realme", "一加", "魅族"],
+        more: "更多品牌"
+      },
+      {
+        id: "storage",
+        title: "机身内存",
+        action: "展开",
+        options: ["1TB", "512G", "256G", "128G", "64G", "32G及以下"]
+      },
+      {
+        id: "screen",
+        title: "屏幕尺寸",
+        action: "展开",
+        options: ["7英寸以上", "6.8-7.0英寸", "6.8-7.0英寸", "6.8-7.0英寸", "6.8-7.0英寸", "6.8-7.0英寸"]
+      },
+      {
+        id: "cpu",
+        title: "CPU型号",
+        action: "展开",
+        options: ["骁龙8 Gen3", "骁龙8 Gen2", "天玑9300", "天玑9200", "A17 Pro", "麒麟9000S"]
+      },
+      {
+        id: "battery",
+        title: "电池容量",
+        action: "展开",
+        options: ["5000mAh以上", "4500-5000mAh", "4000-4500mAh", "4000mAh以下"]
+      },
+      {
+        id: "charge",
+        title: "充电功率充电功率充电功率",
+        action: "展开",
+        options: ["120W以上", "100W", "80W", "66W", "33W", "无线充电"]
+      },
+      {
+        id: "memory",
+        title: "运行内存",
+        action: "展开",
+        options: ["24GB", "16GB", "12GB", "8GB", "6GB", "4GB"]
+      },
+      {
+        id: "material",
+        title: "屏幕材质",
+        action: "展开",
+        options: ["OLED", "AMOLED", "LCD", "Mini LED"]
+      },
+      {
+        id: "refresh",
+        title: "刷新率",
+        action: "展开",
+        options: ["144Hz", "120Hz", "90Hz", "60Hz"]
+      },
+      {
+        id: "waterproof",
+        title: "防水等级",
+        action: "展开",
+        options: ["IP68", "IP67", "IP54", "生活防水"]
+      },
+      {
+        id: "rear-camera",
+        title: "主摄像素",
+        action: "展开",
+        options: ["2亿像素", "1亿像素", "5000万", "4800万", "双摄", "三摄"]
+      },
+      {
+        id: "front-camera",
+        title: "前置摄像头像素",
+        action: "展开",
+        options: ["3200万", "2400万", "1600万", "1200万"]
+      },
+      {
+        id: "other",
+        title: "其他",
+        options: ["5G手机", "双卡双待", "NFC", "红外遥控", "屏幕指纹", "面部识别"]
+      }
+    ];
+
+    const sidebarList = document.querySelector("#sidebarList");
+    const filterContent = document.querySelector("#filterContent");
+
+    /**
+     * 创建本地 SVG 图标引用，确保所有图标都通过相对路径资源加载。
+     */
+    function createIcon(path, size = 10) {
+      return `
+        <svg class="icon" role="img" aria-hidden="true" width="${size}" height="${size}">
+          <image href="${path}" width="${size}" height="${size}"></image>
+        </svg>
+      `;
+    }
+
+    /**
+     * 渲染左侧分类导航，默认第一个分类处于选中态。
+     */
+    function renderSidebar() {
+      sidebarList.innerHTML = filterGroups.map((group, index) => `
+        <li>
+          <button
+            class="sidebar-button${index === 0 ? " is-active" : ""}"
+            type="button"
+            data-target="${group.id}"
+            aria-current="${index === 0 ? "true" : "false"}"
+          >
+            <span class="sidebar-text">${group.title}</span>
+          </button>
+        </li>
+      `).join("");
+    }
+
+    /**
+     * 根据 Figma 分组生成右侧筛选内容，保留价格输入、更多品牌和展开入口样式。
+     */
+    function renderContent() {
+      filterContent.innerHTML = filterGroups.map((group) => {
+        const priceInputs = group.priceInputs ? `
+          <div class="option-grid price-inputs" aria-label="${group.title}自定义价格">
+            ${group.priceInputs.map((label) => `
+              <button class="option-button" type="button" aria-disabled="true">
+                <span class="option-label">${label}</span>
+              </button>
+            `).join("")}
+          </div>
+        ` : "";
+
+        const optionButtons = group.options.map((label) => `
+          <button class="option-button" type="button" data-group="${group.id}" aria-pressed="false">
+            <span class="option-label">${label}</span>
+          </button>
+        `).join("");
+
+        const moreButton = group.more ? `
+          <button class="option-button more-brand" type="button" aria-label="${group.more}">
+            <span>${group.more}</span>
+            ${createIcon("assets/icons/arrow-right.svg")}
+          </button>
+        ` : "";
+
+        const action = group.action ? `
+          <button class="group-more" type="button">
+            <span>${group.action}</span>
+            ${createIcon("assets/icons/arrow-down.svg")}
+          </button>
+        ` : "";
+
+        return `
+          <section class="filter-group" id="${group.id}" aria-labelledby="${group.id}-title">
+            <header class="group-header">
+              <h2 class="group-title" id="${group.id}-title">${group.title}</h2>
+              ${action}
+            </header>
+            ${priceInputs}
+            <div class="option-grid">
+              ${optionButtons}
+              ${moreButton}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    /**
+     * 切换左侧选中态；右侧手动滑动不会调用该函数，从而保持当前选中态稳定。
+     */
+    function setActiveSidebar(targetId) {
+      document.querySelectorAll(".sidebar-button").forEach((button) => {
+        const isActive = button.dataset.target === targetId;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-current", String(isActive));
+      });
+    }
+
+    /**
+     * 根据右侧标签的多选结果，同步左侧分类上的红点提示。
+     */
+    function updateSidebarSelectionMarkers() {
+      document.querySelectorAll(".sidebar-button").forEach((button) => {
+        const hasSelection = Boolean(document.querySelector(`.option-button.is-selected[data-group="${button.dataset.target}"]`));
+        button.classList.toggle("has-selection", hasSelection);
+      });
+    }
+
+    /**
+     * 清空所有筛选标签选中态，并同步移除左侧分类红点。
+     */
+    function clearAllSelections() {
+      document.querySelectorAll(".option-button.is-selected").forEach((button) => {
+        button.classList.remove("is-selected");
+        button.setAttribute("aria-pressed", "false");
+      });
+      updateSidebarSelectionMarkers();
+    }
+
+    /**
+     * 将右侧内容滚动到目标分类顶部；接近底部时浏览器会自然停在可滚动最大位置。
+     */
+    function scrollContentToGroup(targetId) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      filterContent.scrollTo({
+        top: target.offsetTop - filterContent.offsetTop,
+        behavior: "smooth"
+      });
+    }
+
+    /**
+     * 绑定分类、筛选项和重置按钮交互。
+     */
+    function bindInteractions() {
+      sidebarList.addEventListener("click", (event) => {
+        const button = event.target.closest(".sidebar-button");
+        if (!button) return;
+
+        const targetId = button.dataset.target;
+        setActiveSidebar(targetId);
+        scrollContentToGroup(targetId);
+      });
+
+      filterContent.addEventListener("click", (event) => {
+        const button = event.target.closest(".option-button");
+        if (!button || button.getAttribute("aria-disabled") === "true" || button.classList.contains("more-brand")) return;
+
+        const selected = !button.classList.contains("is-selected");
+        button.classList.toggle("is-selected", selected);
+        button.setAttribute("aria-pressed", String(selected));
+        updateSidebarSelectionMarkers();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest("#resetButton")) return;
+
+        event.preventDefault();
+        clearAllSelections();
+      });
+    }
+
+    /**
+     * 初始化筛选弹层静态还原页面。
+     */
+    function initFilterDemo() {
+      renderSidebar();
+      renderContent();
+      bindInteractions();
+    }
+
+    initFilterDemo();
+  </script>
+</body>
+</html>
